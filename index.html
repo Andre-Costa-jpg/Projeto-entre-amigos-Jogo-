@@ -47,11 +47,10 @@ const EV=[["Falta de energia","Gerador parou de responder","Alta"],["Falha de eq
 const now=()=>new Date().toLocaleString("pt-BR"),$=i=>document.getElementById(i);
 const e=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const fresh=()=>({m:Array.from({length:10},(_,i)=>({n:"Integrante "+(i+1),r:ROLES[i>>1],s:ST[0],l:B[3][0],img:"",obs:"",a:"",inj:"",cold:"",mind:""})),b:B.map((x,i)=>({sup:SUP[i],c:{},st:"Operacional",info:""})),op:AREAS.map(()=>({c:{},note:"",ans:""})),codes:[...CODES],al:[],msg:[],rep:[],log:[],tower:"Online",auto:false,food:"35 rações",water:"10 L"});
-const migrate=d=>{for(const k of["op","codes"])if(d?.[k]?.length==6)d[k].splice(1,1)};
+const migrate=d=>{let fix=false;for(const [k,v] of [["op",()=>({c:{},note:"",ans:""})],["codes",i=>CODES[i]]]){const a=d?.[k];if(!Array.isArray(a))continue;if(a.length==5){a.splice(1,0,v(1));fix=true}for(let i=0;i<AREAS.length;i++)if(!a[i]){a[i]=v(i);fix=true}}return fix};
 function check(d){migrate(d);const x=[],f=fresh();if(!d||typeof d!="object")return["O conteúdo não é um backup."];
 for(const k in f)if(typeof d[k]!=typeof f[k]||Array.isArray(d[k])!=Array.isArray(f[k]))x.push("Campo ausente ou inválido: "+k);if(x.length)return x;
 d.m.forEach(p=>{if(p&&OLD[p.r])p.r=OLD[p.r]});
-if(d.op.length==5&&d.codes.length==5){d.op.splice(1,0,{c:{},note:"",ans:""});d.codes.splice(1,0,CODES[1])}
 d.al.forEach(a=>{if(a&&!/^[0-9a-f-]{36}$/.test(a.id))a.id=crypto.randomUUID()});
 for(const [k,n] of [["b",10],["op",6],["codes",6]])if(d[k].length!=n)x.push("Quantidade incorreta em "+k);
 if([...d.m,...d.al,...d.msg,...d.rep,...d.log,...d.b,...d.op].some(o=>!o||typeof o!="object"))x.push("Há registros corrompidos.");
@@ -149,9 +148,9 @@ if(a&&t&&b&&typeof a=="object"&&typeof t=="object"){const o=Array.isArray(a)?[]:
 const ok=r=>{if(r.error)throw r.error;return r.data};
 function guard(m,r){m.tower=r.tower;m.codes=r.codes;m.m=m.m.length==r.m.length?m.m.map((p,i)=>({...p,s:r.m[i].s,l:r.m[i].l})):r.m;m.b=m.b.map((b,i)=>({...b,st:r.b[i].st,sup:r.b[i].sup}));return m}
 async function sync(){if(!user||busy)return;busy=true;try{
-const before=J(S),mine=strip(S),row=ok(await db.from("estado").select().eq("id",1).maybeSingle());if(row)migrate(row.data);let m=mine;
+const before=J(S),mine=strip(S),row=ok(await db.from("estado").select().eq("id",1).maybeSingle());const fixed=row?migrate(row.data):false;let m=mine;
 if(!row){if(dev)ok(await db.from("estado").insert({id:1,data:mine}))}
-else{m=base_?merge(base_,mine,row.data):row.data;if(!dev)m=guard(m,row.data);if(J(m)!==J(row.data)&&!ok(await db.from("estado").update({data:m,versao:row.versao+1}).eq("id",1).eq("versao",row.versao).select()).length)return}
+else{m=base_?merge(base_,mine,row.data):row.data;if(!dev)m=guard(m,row.data);if((J(m)!==J(row.data)||fixed&&dev)&&!ok(await db.from("estado").update({data:m,versao:row.versao+1}).eq("id",1).eq("versao",row.versao).select()).length)return}
 base_=JSON.parse(JSON.stringify(m));const sent={};
 if(dev&&(seen||!row))for(const a of[...S.al]){const j=sent[a.id]=J(a);if(!seen||!(a.id in seen))ok(await db.from("alertas").upsert({id:a.id,data:a},{ignoreDuplicates:true}));else if(seen[a.id]!==j)ok(await db.from("alertas").update({data:a}).eq("id",a.id))}
 const list=ok(await db.from("alertas").select().order("criado",{ascending:false})).map(r=>r.data);
