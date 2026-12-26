@@ -32,7 +32,7 @@ window.marks=()=>{
  const off=!online(),soltos=[],filas={};
  S.m.forEach((p,i)=>{const n=dev?pend(p):null,l=n?n.l:p.l,pos=n?n.pos:p.pos,it={p,i,n};
   if(pos)soltos.push([it,pos.x,pos.y]);else(filas[l]=filas[l]||[]).push(it)});
- const cor=p=>off||p.s==SOB?VER:p.s=="Desaparecido"?"#8e44ad":mudo(p)||p.s=="Incomunicável"?LAR:null,mudos=S.m.filter(p=>cor(p));
+ const cor=p=>off||p.s==SOB?VER:p.s=="Desaparecido"?"#8e44ad":mudo(p)||p.s=="Incomunicável"||p.s=="Ferido"?LAR:p.s=="Em atividade"?"var(--member-active)":null,mudos=S.m.filter(p=>off||p.s==SOB||p.s=="Desaparecido"||mudo(p)||p.s=="Incomunicável");
  const um=({p,i,n},x,y,pilha,seta=true)=>{
   const k=cor(p),c=k||(dev&&sel===i?"#2b6cb0":"var(--ink)");
   const foto=p.img?`<image href="${e(p.img)}" x="${x-13}" y="${y-36}" width="26" height="26" preserveAspectRatio="xMidYMid slice" style="clip-path:circle(50%)"/>`
@@ -62,6 +62,8 @@ ${seta?`<polygon points="${x-6},${y-8} ${x+6},${y-8} ${x},${y}" fill="${c}"/>`:"
   (g.length?"":`<text x="${x+10}" y="${y+48}" font-size="14" fill="var(--ink)">Ninguém aqui.</text>`)+"</g>";
  });
  h+=tabela;
+ h+=(S.birds||[]).map(b=>{const x=+b.x,y=+b.y,img=window.OPIUM_BIRD_IMAGE||"",selected=dev&&birdSel&&birdSel===b.id;
+  return `<g data-bird="${e(b.id||"")}" style="cursor:${dev?"pointer":"default"}"><title>Opium Bird identificado · ${e(b.loc)}${dev?" · Toque para selecionar":""}</title><circle cx="${x}" cy="${y}" r="13.5" fill="var(--bg)"/>${img?`<image href="${e(img)}" x="${x-11}" y="${y-11}" width="22" height="22" preserveAspectRatio="xMidYMid slice" style="clip-path:circle(50%)"/>`:`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="bold" fill="${VER}">OB</text>`}<circle cx="${x}" cy="${y}" r="13.5" fill="none" stroke="${selected?"#fff":VER}" stroke-width="${selected?3:1.5}"/></g>`}).join("");
  return h+(off?`<text x="400" y="30" text-anchor="middle" font-size="20" font-weight="bold" fill="${VER}">⚠ Todos incomunicáveis</text>`:mudos.length?`<text x="400" y="30" text-anchor="middle" font-size="17" font-weight="bold" fill="${LAR}">⚠ Incomunicáveis: ${e(mudos.map(p=>p.n).join(", "))}</text>`:"")
   +(dev&&sel!==null?`<text x="400" y="692" text-anchor="middle" font-size="17" fill="var(--ink)">Toque na base ou no local para ${e(S.m[sel]?.n||"")}</text>`:"");
 };
@@ -70,6 +72,21 @@ ${seta?`<polygon points="${x-6},${y-8} ${x+6},${y-8} ${x},${y}" fill="${c}"/>`:"
 document.addEventListener("click",ev=>{
  const map=ev.target.closest("#map");
  if(!map){sel=null;aberta=null;return}
+ const bird=ev.target.closest("[data-bird]");
+ if(bird&&dev){
+  ev.stopPropagation();birdSel=bird.dataset.bird||null;birdMode=false;sel=null;aberta=null;return render();
+ }
+ if(dev&&birdMode){
+  ev.stopPropagation();
+  const surface=map.firstElementChild?.tagName.toLowerCase()=="g"?map.firstElementChild:map,ctm=surface.getScreenCTM();
+  if(!ctm)return;
+  const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(ctm.inverse()),x=Math.max(20,Math.min(780,Math.round(q.x))),y=Math.max(20,Math.min(680,Math.round(q.y)));
+  const bs=ev.target.closest('[data-a="base"]'),chosen=bs?B[+bs.dataset.v]:null,nearest=B.reduce((n,b)=>Math.hypot(b[1]-x,b[2]-y)<Math.hypot(n[1]-x,n[2]-y)?b:n,B[0]);
+  const loc=chosen?chosen[0]:Math.hypot(nearest[1]-x,nearest[2]-y)<=70?nearest[0]:"Em campo";
+  S.birds=S.birds||[];S.birds.push({id:crypto.randomUUID(),x,y,loc});
+  alerta("Opium Bird identificado","Opium Bird identificado. Chamar equipe para realizar pesquisa.",loc,"Alta");
+  birdMode=false;sel=null;aberta=null;save();render();return;
+ }
  const sair=ev.target.closest("[data-tirar]");
  if(sair&&dev){ev.stopPropagation();
   const i=+sair.dataset.tirar,p=S.m[i],[bx,by]=base(aberta);
@@ -95,7 +112,7 @@ document.addEventListener("click",ev=>{
  const b=bs||(marca&&{dataset:{v:B.findIndex(x=>x[0]==marca.dataset.pilha)}}),p=S.m[sel];
  let n;
  if(b)n={l:B[+b.dataset.v][0],pos:null};
- else{const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform((map.dataset.zoomReady?map.firstElementChild:map).getScreenCTM().inverse());n={l:"Em campo",pos:{x:Math.round(q.x),y:Math.round(q.y)}}}
+ else{const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(map.getScreenCTM().inverse());n={l:"Em campo",pos:{x:Math.round(q.x),y:Math.round(q.y)}}}
  if(livre(p,n)){p.l=n.l;p.pos=n.pos;p.pend=""}else{p.pend=JSON.stringify(n);toast("Sem sinal: a equipe só verá quando o sinal voltar.")}
  sel=null;aberta=null;save();render();
 },true);
