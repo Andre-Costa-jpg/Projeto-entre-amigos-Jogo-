@@ -1,4 +1,5 @@
 (()=>{
+const CFG_=()=>!!(window.SUPA||{}).url;
 Object.assign(TASKS,{
 "Agente de Campo":["Olhar a área em volta","Contar os suprimentos","Ver se os caminhos estão seguros","Avisar o comando"],
 "Comandante":["Dividir os turnos","Olhar os alertas abertos","Ver como a equipe está","Fazer o relatório do dia"],
@@ -41,7 +42,9 @@ if(q=="ae")return`Solicitando Agentes de Campo e Engenheiros Gerais para manuten
 if(q=="ea")return`Solicitando Engenheiro Geral com acompanhamento de Agentes de Campo para proteção ${L}.`;
 if(q=="ac")return`Acionar Agente de Campo e Cientista para análise ${L}.`;
 return`Acionar ${n.slice(0,-1).join(", ")} e ${n.at(-1)} ${L}.`};
-const info=t=>{if(T[t])return{q:T[t][2],job:T[t][4]};
+const info=t=>{if(t=="Gasolina baixa")return{q:"ea",job:["Repor a gasolina do gerador","Levar os galões e proteger o engenheiro"]};
+if(t=="Sem energia")return{q:"eak",job:["Abastecer e religar o gerador","Levar os galões e proteger o engenheiro","Avisar a equipe que as câmeras do local estão sem acesso"]};
+if(T[t])return{q:T[t][2],job:T[t][4]};
 if(/^Torre \w+ (falhando|parada)$/.test(t))return{q:"ea",job:["Consertar a torre","Acompanhar e proteger o engenheiro"]};
 if(t.startsWith("Gerador da torre"))return{q:"ea",job:["Consertar o gerador da torre","Levar ferramentas e combustível e proteger o engenheiro"]};
 if(t.startsWith("Nevasca"))return{q:"fk",job:["Chamar quem está fora para o abrigo","Fazer a chamada da equipe"]};
@@ -52,9 +55,10 @@ if(t.startsWith("Instalação: "))return{q:"ea",job:["Consertar a instalação",
 return{q:"ka",job:["Ver o que houve","Ajudar o comandante"]}};
 parts=a=>{const x=info(a.type);return[...x.q].map((c,i)=>[R[c],x.job[i]+"."])};
 const oldAl=alerta;
-alerta=(type,desc,loc,g)=>{const x=info(type),c=chamada(x.q,loc);desc=desc.replace(/ ?Acionar:.*$/,"").trim();
+alerta=(type,desc,loc,g)=>{if(type=="Alvo na câmera"&&B.some((b,i)=>b[0]==loc&&!lvl(i)))return toast("Sem acesso às câmeras: "+loc+" está sem energia.");
+const x=info(type),c=chamada(x.q,loc);desc=desc.replace(/ ?Acionar:.*$/,"").trim();
 if(desc&&!/[.!?]$/.test(desc))desc+=".";
-if(/^(Integrante|Desaparecimento|Falta de com)/.test(type))desc=desc+" "+c;else desc=c+" "+(T[type]?desc||T[type][3]:desc);
+if(/^(Gasolina|Sem energia|Integrante|Desaparecimento|Falta de com)/.test(type))desc=desc+" "+c;else desc=c+" "+(T[type]?desc||T[type][3]:desc);
 return oldAl(type,desc,loc,g)};
 EV.length=0;Object.entries(T).forEach(([t,v])=>EV.push([t,v[3],v[1],v[0][0],R[v[2][0]]]));
 window.torreRl=(i,val)=>{const n=RL[i][2],loc="Torre "+n;S.rl[i]=val;
@@ -64,7 +68,15 @@ if(val=="Falhando")alerta(loc+" falhando","A torre está com o sinal falhando.",
 auto=()=>{const aberto=t=>S.al.some(a=>a.type==t&&a.s!=OS[2]),ok=RL.map((_,i)=>i).filter(i=>S.rl[i]=="Funcionando");
 if(ok.length>3&&Math.random()<.15)return torreRl(rnd(ok),Math.random()<.7?"Falhando":"Parada");
 const livres=Object.keys(T).filter(t=>!aberto(t));if(!livres.length)return;
-const t=rnd(livres),v=T[t];alerta(t,"",B[rnd(v[0])][0],v[1])};
+const t=rnd(livres),v=T[t],onde=t=="Alvo na câmera"?v[0].filter(i=>lvl(i)>0):v[0];if(onde.length)alerta(t,"",B[rnd(onde)][0],v[1])};
+window.checkFuel=()=>{if(CFG_()&&!dev)return false;let mudou=false;B.forEach((b,i)=>{const n=lvl(i),nivel=n==0?2:n<=10?1:0;if(nivel==S.fa[i])return;mudou=true;
+const subiu=nivel<S.fa[i];S.fa[i]=nivel;
+S.al.forEach(a=>{if(a.loc==b[0]&&(a.type=="Gasolina baixa"||a.type=="Sem energia"||nivel==2&&a.type=="Alvo na câmera"))a.s=OS[2]});
+const posto="Posto "+(i+1)+" ("+b[0]+")";
+if(nivel==2)alerta("Sem energia",posto+": irresponsivo, geradores irresponsivos, sem energia no local.",b[0],"Crítica");
+else if(nivel==1&&!subiu)alerta("Gasolina baixa",posto+" está com gasolina extremamente baixa, é necessário repor a gasolina dos geradores.",b[0],"Alta")});
+if(mudou)save();return mudou};
+setInterval(()=>{if(checkFuel()&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()},15e3);
 A.add=()=>{const t=$("at").value;alerta(t,$("ad").value,$("al").value,$("ag").value)};
 render();
 })();
