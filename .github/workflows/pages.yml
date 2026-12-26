@@ -16,8 +16,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-      - run: bun install
-      - run: bunx vite build -c vite.pages.config.ts
+      - run: bun install --frozen-lockfile
+      - run: bun run build:pages
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-pages

@@ -1,0 +1,103 @@
+{
+  "source": "code-archive",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "HTML, CSS e scripts enviados",
+      "outcome": "Interface React e motor original isolado, navegação por páginas e tema escuro",
+      "status": "verified",
+      "next_action": ""
+    },
+    {
+      "capability": "schema",
+      "source": "Supabase existente",
+      "outcome": "Preservar sem migrações por pedido explícito",
+      "status": "preserved",
+      "next_action": "Nenhuma alteração"
+    },
+    {
+      "capability": "records",
+      "source": "Supabase existente",
+      "outcome": "Manter leituras originais",
+      "status": "pending",
+      "next_action": "Verificar com login do usuário"
+    },
+    {
+      "capability": "auth identities",
+      "source": "Supabase Auth",
+      "outcome": "Preservar login e RPCs",
+      "status": "pending",
+      "next_action": "Verificar com conta da equipe"
+    },
+    {
+      "capability": "authorization",
+      "source": "RPCs e políticas existentes",
+      "outcome": "Preservar",
+      "status": "preserved",
+      "next_action": "Não alterar permissões"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "Nenhuma mídia no arquivo",
+      "outcome": "Não se aplica",
+      "status": "not_applicable",
+      "next_action": ""
+    },
+    {
+      "capability": "external providers",
+      "source": "Supabase configurado",
+      "outcome": "Preservar conexão original",
+      "status": "preserved",
+      "next_action": ""
+    },
+    {
+      "capability": "public endpoints",
+      "source": "Nenhum handler no código",
+      "outcome": "Não se aplica",
+      "status": "not_applicable",
+      "next_action": ""
+    },
+    {
+      "capability": "callbacks",
+      "source": "SDK Supabase",
+      "outcome": "Preservar sessão",
+      "status": "preserved",
+      "next_action": ""
+    },
+    {
+      "capability": "webhooks",
+      "source": "Nenhum",
+      "outcome": "Não se aplica",
+      "status": "not_applicable",
+      "next_action": ""
+    },
+    {
+      "capability": "schedules",
+      "source": "Timers de sessão originais",
+      "outcome": "Preservar durante sessão aberta",
+      "status": "preserved",
+      "next_action": ""
+    },
+    {
+      "capability": "secrets",
+      "source": "Chave publicável de Supabase",
+      "outcome": "Preservar configuração publicável",
+      "status": "preserved",
+      "next_action": ""
+    },
+    {
+      "capability": "cutover",
+      "source": "Novo site",
+      "outcome": "Publicação manual",
+      "status": "pending",
+      "next_action": "Publicar após revisão"
+    },
+    {
+      "capability": "verification",
+      "source": "Interface e integração",
+      "outcome": "Navegação desktop/mobile, zoom, seleção de mapa e seis testes passaram. Fichas abertas e salvas em teste isolado; conexão real protegida não exercitada.",
+      "status": "partially_verified",
+      "next_action": "Usuário entrar com a conta existente para validar operações reais"
+    }
+  ]
+}

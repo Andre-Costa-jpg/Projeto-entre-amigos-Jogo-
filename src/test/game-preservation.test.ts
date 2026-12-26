@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import core from '@/game/core.js?raw';
 import sheets from '@/game/fichas.js?raw';
-import originalCore from './originais/original-core.txt?raw';
-import originalSheets from './originais/original-sheets.txt?raw';
+import originalCore from '../../.lovable/migrate-external-project/original-core.txt?raw';
+import originalSheets from '../../.lovable/migrate-external-project/original-sheets.txt?raw';
 
 function functionBlock(source: string, start: string, end: string) { const a=source.indexOf(start); const b=source.indexOf(end,a); if(a<0||b<0) throw new Error(`Missing original block ${start}`); return source.slice(a,b); }
 describe('Preservação da lógica original de Low Island', () => {
