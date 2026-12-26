@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fichas da expedição</title>
+<style>
+  :root { --fundo:#17251f; --papel:#dfe5d6; --tinta:#1c2a22; --bico:#d9a321; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px 16px; background:var(--fundo); color:var(--papel); font-family:Georgia, serif; }
+  main { max-width:520px; margin:0 auto; }
+  h1 { font-weight:normal; border-bottom:3px solid var(--bico); padding-bottom:8px; }
+  form { display:flex; gap:8px; flex-wrap:wrap; }
+  label { width:100%; }
+  input, button { font:inherit; padding:10px 12px; border:0; border-radius:4px; }
+  input { flex:1; min-width:0; text-transform:uppercase; }
+  button { background:var(--bico); color:var(--tinta); cursor:pointer; }
+  #ficha { background:var(--papel); color:var(--tinta); padding:20px; margin-top:20px; border-radius:4px; }
+  dt { font-weight:bold; margin-top:12px; }
+  dd { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Fichas da expedição</h1>
+  <form id="form">
+    <label for="codigo">Código da sua ficha</label>
+    <input id="codigo" required autocomplete="off">
+    <button>Abrir ficha</button>
+  </form>
+  <p id="aviso" role="status"></p>
+  <section id="ficha" hidden>
+    <h2 id="nome"></h2>
+    <dl id="dados"></dl>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // TROQUE ESTAS DUAS LINHAS pelos dados do seu projeto
+  const SUPABASE_URL = 'SUA_PROJECT_URL';
+  const SUPABASE_KEY = 'SUA_PUBLISHABLE_KEY';
+
+  const $ = id => document.getElementById(id);
+
+  $('form').addEventListener('submit', async evento => {
+    evento.preventDefault();
+    $('ficha').hidden = true;
+    $('aviso').textContent = 'Abrindo…';
+
+    try {
+      const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const { data, error } = await db.rpc('abrir_ficha', { codigo: $('codigo').value });
+      if (error) throw error;
+      if (data.length === 0) {
+        $('aviso').textContent = 'Código não encontrado. Confira e tente de novo.';
+        return;
+      }
+      mostrar(data[0]);
+    } catch (erro) {
+      console.error(erro);
+      $('aviso').textContent = 'Não foi possível conectar. Confira a URL, a chave e o SQL no Supabase.';
+    }
+  });
+
+  function mostrar(ficha) {
+    $('aviso').textContent = '';
+    $('nome').textContent = ficha.nome;
+    $('dados').replaceChildren();
+    const campos = { ...(ficha.jogador && { Jogador: ficha.jogador }), ...ficha.dados };
+    for (const [campo, valor] of Object.entries(campos)) {
+      const dt = document.createElement('dt');
+      const dd = document.createElement('dd');
+      dt.textContent = campo;
+      dd.textContent = typeof valor === 'object' ? JSON.stringify(valor, null, 2) : valor;
+      $('dados').append(dt, dd);
+    }
+    $('ficha').hidden = false;
+  }
+</script>
+</body>
+</html>
