@@ -4,24 +4,28 @@ const pend=p=>{try{return JSON.parse(p.pend||"null")}catch(_){return null}};
 const online=()=>S.tower=="Online";
 
 // Sinal de volta: entrega as mudanças que o desenvolvedor fez enquanto a torre estava fora.
-window.entregar=()=>{if(!dev||!online())return;S.m.forEach(p=>{const n=pend(p);if(n&&!mudo(p)){p.l=n.l;p.pos=n.pos;p.pend=""}})};
+window.entregar=()=>{if(!dev||!online())return;S.m.forEach(p=>{const n=pend(p);if(n&&livre(p,n)){p.l=n.l;p.pos=n.pos;p.pend=""}})};
 
 // Troca de localização pela aba Equipe.
-window.moverLocal=(i,l)=>{const p=S.m[i];if(!mudo(p)){p.l=l;p.pos=null;p.pend=""}else{p.pend=JSON.stringify({l,pos:null});toast("Sem sinal: a equipe só verá quando o sinal voltar.")}return true};
+window.moverLocal=(i,l)=>{const p=S.m[i];if(livre(p,{l,pos:null})){p.l=l;p.pos=null;p.pend=""}else{p.pend=JSON.stringify({l,pos:null});toast("Sem sinal: a equipe só verá quando o sinal voltar.")}return true};
 
 const base=l=>{const b=B.find(b=>b[0]==l);return b?[b[1],b[2]]:l=="Em campo"?[400,390]:[120,670]};
 
-// Alcance de cada torre (círculo). Para mudar o tamanho, altere RAIO.
-const RAIO=140;
-const caiu=i=>S.rl[i]!="Funcionando";
+// Alcance de cada torre (raio do círculo).
+const RAIO={Alpha:140,Delta:140,Omega:200,Gamma:140,Zeta:140,Epsilon:140},RAIO_PRINCIPAL=170;
+const torres=()=>[...RL.map((t,i)=>({x:t[0],y:t[1],r:RAIO[t[2]],falha:(S.rl[i]||"Funcionando")!="Funcionando"})),
+ {x:TX,y:TY,r:RAIO_PRINCIPAL,falha:S.gen.st!="Funcionando"}];
+// Sem sinal: está só em região de torre com falha. Qualquer torre funcionando devolve o sinal.
 function mudo(p){
  if(!online())return true;
  if(!p.pos&&p.l=="Desconhecida")return false;
- const[x,y]=p.pos?[p.pos.x,p.pos.y]:base(p.l);
- return RL.some((t,i)=>caiu(i)&&Math.hypot(t[0]-x,t[1]-y)<=RAIO);
+ const[x,y]=p.pos?[p.pos.x,p.pos.y]:base(p.l),perto=torres().filter(t=>Math.hypot(t.x-x,t.y-y)<=t.r);
+ return perto.length>0&&perto.every(t=>t.falha);
 }
+// A mudança aparece para a equipe se havia sinal na saída ou se há na chegada.
+const livre=(p,n)=>!mudo(p)||!mudo(n);
 // Círculos visíveis só no modo desenvolvedor.
-const divisorias=()=>`<g pointer-events="none">`+RL.map((t,i)=>`<circle cx="${t[0]}" cy="${t[1]}" r="${RAIO}" fill="${caiu(i)?LAR:"none"}" fill-opacity=".12" style="stroke:${caiu(i)?LAR:"#2b4c6f"};stroke-width:2.5;stroke-dasharray:8 6"/>`).join("")+"</g>";
+const divisorias=()=>`<g pointer-events="none">`+torres().map(t=>`<circle cx="${t.x}" cy="${t.y}" r="${t.r}" fill="${t.falha?LAR:"none"}" fill-opacity=".12" style="stroke:${t.falha?LAR:"#2b4c6f"};stroke-width:2.5;stroke-dasharray:8 6"/>`).join("")+"</g>";
 
 window.marks=()=>{
  const off=!online(),soltos=[],filas={};
@@ -69,7 +73,7 @@ document.addEventListener("click",ev=>{
  if(sair&&dev){ev.stopPropagation();
   const i=+sair.dataset.tirar,p=S.m[i],[bx,by]=base(aberta);
   const n={l:"Em campo",pos:{x:Math.max(20,Math.min(780,bx-30+(i%4)*30)),y:Math.min(690,by+80)}};
-  if(!mudo(p)){p.l=n.l;p.pos=n.pos;p.pend=""}else{p.pend=JSON.stringify(n);toast("Sem sinal: a equipe só verá quando o sinal voltar.")}
+  if(livre(p,n)){p.l=n.l;p.pos=n.pos;p.pend=""}else{p.pend=JSON.stringify(n);toast("Sem sinal: a equipe só verá quando o sinal voltar.")}
   sel=i;aberta=null;save();return render()}
  const mk=ev.target.closest("[data-mk]");
  if(mk){ev.stopPropagation();
@@ -91,7 +95,7 @@ document.addEventListener("click",ev=>{
  let n;
  if(b)n={l:B[+b.dataset.v][0],pos:null};
  else{const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(map.getScreenCTM().inverse());n={l:"Em campo",pos:{x:Math.round(q.x),y:Math.round(q.y)}}}
- if(!mudo(p)){p.l=n.l;p.pos=n.pos;p.pend=""}else{p.pend=JSON.stringify(n);toast("Sem sinal: a equipe só verá quando o sinal voltar.")}
+ if(livre(p,n)){p.l=n.l;p.pos=n.pos;p.pend=""}else{p.pend=JSON.stringify(n);toast("Sem sinal: a equipe só verá quando o sinal voltar.")}
  sel=null;aberta=null;save();render();
 },true);
 document.head.insertAdjacentHTML("beforeend","<style>#map{touch-action:manipulation;user-select:none}</style>");
