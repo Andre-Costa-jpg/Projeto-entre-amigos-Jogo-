@@ -245,4 +245,4 @@ S.al=S.al.filter(x=>x.id!==a.id);if(seen)delete seen[a.id];log("Alerta apagado: 
 if(CFG.url){const t=document.createElement("script");t.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";t.onload=async()=>{db=supabase.createClient(CFG.url,CFG.key);const{data}=await db.auth.getSession();if(data.session)start(data.session.user)};t.onerror=()=>toast("Não foi possível carregar o Supabase.");document.head.append(t);setInterval(sync,5000)}
 render();window.claude?.use?.("downloads").then(d=>dl=d);
 </script>
-<script src="textos.js"></script></body></html>
+<script src="textos.js"></script><script src="fichas.js"></script></body></html>
