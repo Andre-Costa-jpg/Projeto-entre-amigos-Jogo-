@@ -67,7 +67,7 @@ for(const [k,n] of [["b",10],["op",6],["codes",6]])if(d[k].length!=n)x.push("Qua
 if([...d.m,...d.al,...d.msg,...d.rep,...d.log,...d.b,...d.op].some(o=>!o||typeof o!="object"))x.push("Há registros corrompidos.");
 else{if(d.m.length>10||ROLES.some(r=>d.m.filter(p=>p.r==r).length>2)||d.m.some(p=>!ROLES.includes(p.r)))x.push("Limite de funções desrespeitado.");
 if(d.m.some(p=>p.img&&!String(p.img).startsWith("data:image/")))x.push("Imagem inválida.");if([...d.b,...d.op].some(o=>!o.c||typeof o.c!="object"))x.push("Checklist inválido.")}return x}
-const DEVH="6fd5d445ae2e3ac042e07c94fc2e4db39ce4460d50d515a781d6ba536e5b0a7c",DK="low-dev";
+const DEVH="e07fb52cc1691999ce2cb91fac1da268e4b40687450ea0cf92213a6040bf3dea",DK="low-dev";
 let dev=false,S=fresh(),tab="painel",area=0,base=0,open={},pend=null,armed="",dl=null;
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&!check(d).length)S=d}catch(_){}
 try{localStorage.removeItem(DK)}catch(_){}
