@@ -13,6 +13,7 @@ function conv(d){
  if(d.v!==2)d=antiga(d);
  if(!d.lista){d.lista=PER.map((g,i)=>g.map(n=>[n,d.per[n]||0]));
   Object.keys(d.per).filter(n=>!PER.flat().includes(n)).forEach(n=>d.lista[1].push([n,d.per[n]]));delete d.per}
+ d.bonus=d.bonus||[null,null,null];
  return d;
 }
 function antiga(d){
@@ -32,8 +33,9 @@ const txt=(k,l,long)=>{const v=get(k);
  return `<label>${l}<br>${long?`<textarea data-f="${k}" rows="4">${e(v)}</textarea>`:`<input data-f="${k}" value="${e(v)}">`}</label>`};
 
 function pericias(i){
- const b=bonus(F.base[i]);
- return card(`<h3>${AT[i]}</h3><p>Base ${num("base."+i,F.base[i],0,20,AT[i])} · Bônus ${b===null?"—":sig(b)}</p>`+
+ const auto=bonus(F.base[i]),b=F.bonus[i]??auto;
+ const campo=dev?`<input type="number" data-f="bonus.${i}" data-auto value="${F.bonus[i]??""}" placeholder="${auto===null?"—":sig(auto)}" min="-10" max="20" aria-label="Bônus de ${AT[i]}" style="width:5em">`:b===null?"—":sig(b);
+ return card(`<h3>${AT[i]}</h3><p>Base ${num("base."+i,F.base[i],0,20,AT[i])} · Bônus ${campo}</p>`+(dev?"<p><small>Bônus vazio = automático pela tabela do livro.</small></p>":"")+
   F.lista[i].map(([n,v],j)=>{const t=b===null?"não rola":"2d6 "+sig(v?v+b:-3);
    const nome=dev?`<input data-f="lista.${i}.${j}.0" value="${e(n)}" aria-label="Nome da perícia" style="width:10em">`:e(n)+":";
    return `<p>${nome} ${num(`lista.${i}.${j}.1`,v,0,6,e(n))} <small>(${t})</small>${dev?" "+btn("fdelper","Remover",i+"-"+j):""}</p>`}).join("")+
@@ -86,7 +88,7 @@ A.fsalvar=()=>{if(!dev)return 1;(async()=>{
  lista=null;render();toast("Ficha salva.")})();return 1};
 document.addEventListener("input",ev=>{const k=ev.target.dataset.f;if(!k||!F||!dev)return;
  const p=k.split("."),ult=p.pop(),o=p.reduce((o,x)=>o[x],F),t=ev.target;
- o[ult]=t.type=="number"?Math.min(+t.max,Math.max(+t.min,+t.value||0)):t.value});
+ o[ult]="auto" in t.dataset&&t.value===""?null:t.type=="number"?Math.min(+t.max,Math.max(+t.min,+t.value||0)):t.value});
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-a=tab]");if(t&&t.dataset.v!="ficha"){F=null;cod="";id="";lista=null}},true);
 render();
 })();
