@@ -67,10 +67,10 @@ for(const [k,n] of [["b",10],["op",6],["codes",6]])if(d[k].length!=n)x.push("Qua
 if([...d.m,...d.al,...d.msg,...d.rep,...d.log,...d.b,...d.op].some(o=>!o||typeof o!="object"))x.push("Há registros corrompidos.");
 else{if(d.m.length>10||ROLES.some(r=>d.m.filter(p=>p.r==r).length>2)||d.m.some(p=>!ROLES.includes(p.r)))x.push("Limite de funções desrespeitado.");
 if(d.m.some(p=>p.img&&!String(p.img).startsWith("data:image/")))x.push("Imagem inválida.");if([...d.b,...d.op].some(o=>!o.c||typeof o.c!="object"))x.push("Checklist inválido.")}return x}
-const DEVH="655fe7aa6d414830e3e2f16ba1f8688c60aab5e4bd2c20a6b0b1d9af8a2f6bb8",DK="low-dev";
+const DEVH="6fd5d445ae2e3ac042e07c94fc2e4db39ce4460d50d515a781d6ba536e5b0a7c",DK="low-dev";
 let dev=false,S=fresh(),tab="painel",area=0,base=0,open={},pend=null,armed="",dl=null;
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&!check(d).length)S=d}catch(_){}
-if(!(window.SUPA||{}).url)try{dev=localStorage.getItem(DK)=="1"}catch(_){}
+try{localStorage.removeItem(DK)}catch(_){}
 const toast=t=>{$("toast").textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").textContent="",4000)};
 function save(){if(user)setTimeout(sync,300);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){toast("Não foi possível salvar: armazenamento cheio ou bloqueado. Baixe um backup.")}}
 const log=t=>{S.log.unshift({t:now(),x:t});S.log.length=Math.min(S.log.length,300)};
@@ -187,7 +187,7 @@ const own=priv(S);S={...merge(mine,strip(S),m),al,auto:S.auto};if(!dev&&row)S=gu
 try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}
 if(J(S)!==before&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()
 }catch(x){toast("Sem sincronizar: verifique a conexão e o acesso da equipe.")}finally{busy=false}}
-async function start(u){user=u;const r=await db.rpc("sou_dev");dev=r.data===true;if(!dev)wipe();render();sync()}
+async function start(u){user=u;await db.rpc("sair_dev");dev=false;wipe();render();sync()}
 async function unlockDev(c){
 let yes=false;
 if(user){const r=await db.rpc("ativar_dev",{p_code:c});yes=r.data===true}
