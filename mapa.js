@@ -32,7 +32,7 @@ ${seta?`<polygon points="${x-6},${y-8} ${x+6},${y-8} ${x},${y}" fill="${c}"/>`:"
   // Na base: só um número ao lado da bolinha
   h+=`<g data-pilha="${e(l)}" style="cursor:pointer"><circle cx="${bx+17}" cy="${by-15}" r="11" fill="${off?VER:"var(--bg)"}" stroke="var(--ink)"/><text x="${bx+17}" y="${by-10}" text-anchor="middle" font-size="14" font-weight="bold" fill="${off?"#fff":"var(--ink)"}">${g.length}</text></g>`;
   if(aberta!==l)return;
-  const W=190,H=58+g.length*28,x=Math.max(5,Math.min(795-W,bx+30)),y=Math.max(5,Math.min(695-H,by-H/2));
+  const W=190,H=58+g.length*28,x=bx+30+W>795?bx-30-W:bx+30,y=Math.max(5,Math.min(695-H,by-H/2));
   tabela=`<g data-tabela><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8" fill="var(--bg)" stroke="var(--ink)"/>
 <text x="${x+10}" y="${y+20}" font-size="15" font-weight="bold" fill="var(--ink)">${e(l)}</text>`+
   g.map(({p,i,n},k)=>{const ry=y+30+k*28,c=off?VER:"var(--ink)";
