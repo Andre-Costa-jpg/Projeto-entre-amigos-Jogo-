@@ -108,7 +108,6 @@ let vistos={};
 try{vistos=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(_){}
 let eu="";
 try{eu=localStorage.getItem("li_eu")||""}catch(_){}
-const recebe=()=>dev||S.m[eu]?.r=="Psicólogo"&&eu!=="";
 function seletor(){
  let s=document.getElementById("eu");
  if(!s){s=document.createElement("select");s.id="eu";s.setAttribute("aria-label","Quem é você");
@@ -133,8 +132,8 @@ function vigiar(){
  seletor();
  let mudou=false;const novos={};
  S.m.forEach((p,i)=>{const est=estadoDe(p);if(vistos[i]===est)return;vistos[i]=est;mudou=true;
-  if(est=="Incomunicável"||est=="Desaparecido"||est==SOB&&recebe())(novos[est]=novos[est]||[]).push(p.n)});
- Object.entries(novos).forEach(([est,n])=>avisar(est+": "+n.join(", "),est==SOB?"#c81e1e":undefined));
+  if(est=="Incomunicável"||est=="Desaparecido")(novos[est]=novos[est]||[]).push(p.n)});
+ Object.entries(novos).forEach(([est,n])=>avisar(est+": "+n.join(", "),undefined));
  if(mudou){try{localStorage.setItem(CHAVE,JSON.stringify(vistos))}catch(_){} if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))render()}
 }
 setInterval(vigiar,1000);
