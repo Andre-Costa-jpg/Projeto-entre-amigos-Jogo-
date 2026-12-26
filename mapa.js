@@ -31,7 +31,7 @@ window.marks=()=>{
  const off=!online(),soltos=[],filas={};
  S.m.forEach((p,i)=>{const n=dev?pend(p):null,l=n?n.l:p.l,pos=n?n.pos:p.pos,it={p,i,n};
   if(pos)soltos.push([it,pos.x,pos.y]);else(filas[l]=filas[l]||[]).push(it)});
- const cor=p=>off?VER:mudo(p)?LAR:null,mudos=S.m.filter(p=>cor(p));
+ const cor=p=>off?VER:p.s=="Desaparecido"?"#8e44ad":mudo(p)||p.s=="Incomunicável"?LAR:null,mudos=S.m.filter(p=>cor(p));
  const um=({p,i,n},x,y,pilha,seta=true)=>{
   const k=cor(p),c=k||(dev&&sel===i?"#2b6cb0":"var(--ink)");
   const foto=p.img?`<image href="${e(p.img)}" x="${x-13}" y="${y-36}" width="26" height="26" preserveAspectRatio="xMidYMid slice" style="clip-path:circle(50%)"/>`
@@ -98,6 +98,31 @@ document.addEventListener("click",ev=>{
  if(livre(p,n)){p.l=n.l;p.pos=n.pos;p.pend=""}else{p.pend=JSON.stringify(n);toast("Sem sinal: a equipe só verá quando o sinal voltar.")}
  sel=null;aberta=null;save();render();
 },true);
+// Estado que todos veem: a perda de sinal vale como "Incomunicável".
+window.estadoDe=p=>p.s=="Desaparecido"||p.s=="Falecido"?p.s:mudo(p)?"Incomunicável":p.s;
+
+// Aviso em cada aparelho quando alguém fica incomunicável ou desaparecido.
+const CHAVE="li_estados";
+let vistos={};
+try{vistos=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(_){}
+function avisar(txt){
+ let cx=document.getElementById("avisos");
+ if(!cx){cx=document.createElement("div");cx.id="avisos";cx.style.cssText="position:fixed;top:8px;left:8px;right:8px;z-index:99;max-height:60vh;overflow:auto";document.body.append(cx)}
+ const d=document.createElement("div");d.setAttribute("role","alert");
+ d.style.cssText="background:#b45309;color:#fff;padding:10px 12px;margin-bottom:6px;border-radius:8px;display:flex;gap:12px;justify-content:space-between;align-items:center";
+ const t=document.createElement("b");t.textContent="⚠ "+txt;
+ const b=document.createElement("button");b.textContent="OK";b.onclick=()=>d.remove();
+ d.append(t,b);cx.append(d);
+}
+function vigiar(){
+ if(window.SUPA&&SUPA.url&&!user)return;
+ let mudou=false;const novos={};
+ S.m.forEach((p,i)=>{const est=estadoDe(p);if(vistos[i]===est)return;vistos[i]=est;mudou=true;
+  if(est=="Incomunicável"||est=="Desaparecido")(novos[est]=novos[est]||[]).push(p.n)});
+ Object.entries(novos).forEach(([est,n])=>avisar(est+": "+n.join(", ")));
+ if(mudou){try{localStorage.setItem(CHAVE,JSON.stringify(vistos))}catch(_){} if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))render()}
+}
+setInterval(vigiar,1000);
 document.head.insertAdjacentHTML("beforeend","<style>#map{touch-action:manipulation;user-select:none}</style>");
 render();
 })();
