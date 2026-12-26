@@ -11,27 +11,17 @@ window.moverLocal=(i,l)=>{const p=S.m[i];if(!mudo(p)){p.l=l;p.pos=null;p.pend=""
 
 const base=l=>{const b=B.find(b=>b[0]==l);return b?[b[1],b[2]]:l=="Em campo"?[400,390]:[120,670]};
 
-// Regiões de sinal: cada ponto do mapa pertence à torre mais próxima.
-const torres=()=>[...RL.map((t,i)=>[t[0],t[1],S.rl[i]!="Funcionando"]),[TX,TY,S.gen.st!="Funcionando"]];
+// Alcance de cada torre (círculo). Para mudar o tamanho, altere RAIO.
+const RAIO=140;
+const caiu=i=>S.rl[i]!="Funcionando";
 function mudo(p){
  if(!online())return true;
  if(!p.pos&&p.l=="Desconhecida")return false;
- const[x,y]=p.pos?[p.pos.x,p.pos.y]:base(p.l),d=t=>Math.hypot(t[0]-x,t[1]-y);
- return torres().reduce((m,t)=>d(t)<d(m)?t:m)[2];
+ const[x,y]=p.pos?[p.pos.x,p.pos.y]:base(p.l);
+ return RL.some((t,i)=>caiu(i)&&Math.hypot(t[0]-x,t[1]-y)<=RAIO);
 }
-const ILHA="M150 130L290 60 430 80 560 45 740 70 760 190 670 260 720 400 690 540 560 590 500 670 370 660 270 600 90 620 60 500 130 390 80 260Z";
-function divisorias(){
- const T=torres();
- return `<clipPath id="ilha"><path d="${ILHA}"/></clipPath><g clip-path="url(#ilha)" pointer-events="none">`+T.map((a,i)=>{
-  let pol=[[0,0],[800,0],[800,700],[0,700]];
-  T.forEach((b,j)=>{if(i==j)return;
-   const f=q=>(q[0]-(a[0]+b[0])/2)*(b[0]-a[0])+(q[1]-(a[1]+b[1])/2)*(b[1]-a[1]),novo=[];
-   pol.forEach((q,k)=>{const w=pol[(k+1)%pol.length],u=f(q),v=f(w);
-    if(u<=0)novo.push(q);
-    if(u*v<0){const t=u/(u-v);novo.push([q[0]+t*(w[0]-q[0]),q[1]+t*(w[1]-q[1])])}});
-   pol=novo});
-  return `<polygon points="${pol.join(" ")}" fill="${a[2]?LAR:"none"}" fill-opacity=".12" stroke="var(--ink)" stroke-width="2" stroke-dasharray="8 6" opacity=".7"/>`}).join("")+"</g>";
-}
+// Círculos visíveis só no modo desenvolvedor.
+const divisorias=()=>`<g pointer-events="none">`+RL.map((t,i)=>`<circle cx="${t[0]}" cy="${t[1]}" r="${RAIO}" fill="${caiu(i)?LAR:"none"}" fill-opacity=".12" style="stroke:${caiu(i)?LAR:"#2b4c6f"};stroke-width:2.5;stroke-dasharray:8 6"/>`).join("")+"</g>";
 
 window.marks=()=>{
  const off=!online(),soltos=[],filas={};
