@@ -1,4 +1,5 @@
 (()=>{
+const SOB="Em Sobrecarga Cognitiva";
 let sel=null,aberta=null,ult={l:null,t:0};
 const pend=p=>{try{return JSON.parse(p.pend||"null")}catch(_){return null}};
 const online=()=>S.tower=="Online";
@@ -31,7 +32,7 @@ window.marks=()=>{
  const off=!online(),soltos=[],filas={};
  S.m.forEach((p,i)=>{const n=dev?pend(p):null,l=n?n.l:p.l,pos=n?n.pos:p.pos,it={p,i,n};
   if(pos)soltos.push([it,pos.x,pos.y]);else(filas[l]=filas[l]||[]).push(it)});
- const cor=p=>off?VER:p.s=="Desaparecido"?"#8e44ad":mudo(p)||p.s=="Incomunicável"?LAR:null,mudos=S.m.filter(p=>cor(p));
+ const cor=p=>off||p.s==SOB?VER:p.s=="Desaparecido"?"#8e44ad":mudo(p)||p.s=="Incomunicável"?LAR:null,mudos=S.m.filter(p=>cor(p));
  const um=({p,i,n},x,y,pilha,seta=true)=>{
   const k=cor(p),c=k||(dev&&sel===i?"#2b6cb0":"var(--ink)");
   const foto=p.img?`<image href="${e(p.img)}" x="${x-13}" y="${y-36}" width="26" height="26" preserveAspectRatio="xMidYMid slice" style="clip-path:circle(50%)"/>`
@@ -105,21 +106,35 @@ window.estadoDe=p=>p.s=="Em atividade"&&mudo(p)?"Incomunicável":p.s;
 const CHAVE="li_estados";
 let vistos={};
 try{vistos=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(_){}
-function avisar(txt){
+let eu="";
+try{eu=localStorage.getItem("li_eu")||""}catch(_){}
+const recebe=()=>dev||S.m[eu]?.r=="Psicólogo"&&eu!=="";
+function seletor(){
+ let s=document.getElementById("eu");
+ if(!s){s=document.createElement("select");s.id="eu";s.setAttribute("aria-label","Quem é você");
+  s.style.cssText="position:fixed;right:8px;bottom:8px;z-index:98;max-width:60vw";
+  s.onchange=()=>{eu=s.value;try{localStorage.setItem("li_eu",eu)}catch(_){}
+   S.m.forEach((p,i)=>{if(p.s==SOB)delete vistos[i]});vigiar()};
+  document.body.append(s)}
+ const h=`<option value="">Eu sou…</option>`+S.m.map((p,i)=>`<option value="${i}">${e(p.n)} · ${e(p.r)}</option>`).join("");
+ if(s.dataset.h!==h&&document.activeElement!==s){s.dataset.h=h;s.innerHTML=h;s.value=eu}
+}
+function avisar(txt,cor="#b45309"){
  let cx=document.getElementById("avisos");
  if(!cx){cx=document.createElement("div");cx.id="avisos";cx.style.cssText="position:fixed;top:8px;left:8px;right:8px;z-index:99;max-height:60vh;overflow:auto";document.body.append(cx)}
  const d=document.createElement("div");d.setAttribute("role","alert");
- d.style.cssText="background:#b45309;color:#fff;padding:10px 12px;margin-bottom:6px;border-radius:8px;display:flex;gap:12px;justify-content:space-between;align-items:center";
+ d.style.cssText=`background:${cor};color:#fff;padding:10px 12px;margin-bottom:6px;border-radius:8px;display:flex;gap:12px;justify-content:space-between;align-items:center`;
  const t=document.createElement("b");t.textContent="⚠ "+txt;
  const b=document.createElement("button");b.textContent="OK";b.onclick=()=>d.remove();
  d.append(t,b);cx.append(d);
 }
 function vigiar(){
  if(window.SUPA&&SUPA.url&&!user)return;
+ seletor();
  let mudou=false;const novos={};
  S.m.forEach((p,i)=>{const est=estadoDe(p);if(vistos[i]===est)return;vistos[i]=est;mudou=true;
-  if(est=="Incomunicável"||est=="Desaparecido")(novos[est]=novos[est]||[]).push(p.n)});
- Object.entries(novos).forEach(([est,n])=>avisar(est+": "+n.join(", ")));
+  if(est=="Incomunicável"||est=="Desaparecido"||est==SOB&&recebe())(novos[est]=novos[est]||[]).push(p.n)});
+ Object.entries(novos).forEach(([est,n])=>avisar(est+": "+n.join(", "),est==SOB?"#c81e1e":undefined));
  if(mudou){try{localStorage.setItem(CHAVE,JSON.stringify(vistos))}catch(_){} if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))render()}
 }
 setInterval(vigiar,1000);
