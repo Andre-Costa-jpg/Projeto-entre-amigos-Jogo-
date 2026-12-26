@@ -99,7 +99,7 @@ document.addEventListener("click",ev=>{
  sel=null;aberta=null;save();render();
 },true);
 // Estado que todos veem: a perda de sinal vale como "Incomunicável".
-window.estadoDe=p=>p.s=="Desaparecido"||p.s=="Falecido"?p.s:mudo(p)?"Incomunicável":p.s;
+window.estadoDe=p=>p.s=="Em atividade"&&mudo(p)?"Incomunicável":p.s;
 
 // Aviso em cada aparelho quando alguém fica incomunicável ou desaparecido.
 const CHAVE="li_estados";
